@@ -3,7 +3,7 @@
 XrmXSLT restores XSLT in Chrome and Edge on supported
 Dynamics 365 online pages when the browser no longer provides it, including
 classic workflow dialogs, field pickers and XML reports. It requires no setup
-inside Dynamics. The toolbar button opens help.
+inside Dynamics. The toolbar button opens help and site settings.
 
 ## Install or update
 
@@ -16,6 +16,20 @@ inside Dynamics. The toolbar button opens help.
    and a report in a non-production org before rollout.
 4. To update, replace the extracted files in the same folder, select **Reload**
    on the extensions page, then reload Dynamics. Keep the previous ZIP for rollback.
+
+## Custom Dynamics addresses
+
+If the address bar stays on a customer alias such as `https://crm.example.com`,
+open the XrmXSLT toolbar popup, choose **Manage custom sites**, paste the HTTPS
+URL and select **Add site**. Approve browser access, then save your work and
+reload Dynamics. Use **Remove** on the same screen to stop future injection.
+If you revoke browser access separately, add the site again to reauthorize it.
+
+Only add trusted Dynamics hosts. Each entry covers every HTTPS path and port
+on that exact hostname and related frames, not other subdomains. The browser
+retains registrations across sessions. Standard Dynamics addresses still work
+without setup: matching uses the page URL, not the underlying DNS destination,
+and the engine must be available before the first page script runs.
 
 ## Develop
 
@@ -33,6 +47,7 @@ To skip the Chromium download, set `CHROME_PATH` to an installed Chromium or
 Chrome for Testing binary. Load `.output/chrome-mv3` or `.output/edge-mv3`
 locally. ZIPs are in `dist/`. Keep the manifest key unchanged across updates
 to preserve the extension ID.
+Tests grant loopback and mock alias access only to a disposable copy.
 
 ## Limitations
 

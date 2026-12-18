@@ -38,6 +38,8 @@ const extDir = path.join(tmp, 'ext');
 fs.cpSync(path.join(root, '.output/chrome-mv3'), extDir, { recursive: true });
 const manifest = JSON.parse(fs.readFileSync(path.join(extDir, 'manifest.json'), 'utf8'));
 for (const cs of manifest.content_scripts) cs.matches.push('http://127.0.0.1/*');
+// Pre-grant one fictitious host in the disposable copy to avoid the native prompt.
+manifest.host_permissions = ['https://alias.test/*'];
 fs.writeFileSync(path.join(extDir, 'manifest.json'), JSON.stringify(manifest));
 
 const failures = [];
@@ -63,6 +65,51 @@ try {
   expect('keyboard help', await page.locator('details[open]').count(), 2);
   expect('popup fits', await page.evaluate(() => document.body.scrollHeight <= 600 && document.body.scrollWidth <= 344), true);
   if (process.env.SCREENSHOT) await page.screenshot({path: process.env.SCREENSHOT});
+  await page.goto(`chrome-extension://${id}/${manifest.options_page}`);
+  const alias = await ctx.newPage();
+  await alias.route('https://alias.test/**', route => route.fulfill({
+    contentType: 'text/html', body: '<script>window.early = !!window.__xrmXslt</script>',
+  }));
+  await alias.goto('https://alias.test/');
+  expect('alias inactive by default', await alias.evaluate(() => window.early), false);
+  const submit = async value => {
+    await page.fill('#address', value);
+    await page.click('form button');
+    await page.waitForSelector('[role=status]:not(:empty)', { timeout: 3000 });
+  };
+  for (const invalid of ['http://alias.test', 'https://*.test', 'https://user@alias.test']) {
+    await submit(invalid);
+    expect('reject ' + invalid, await page.textContent('[role=status]'), 'Enter an HTTPS site address without credentials or wildcards.');
+  }
+  await submit('https://org.crm4.dynamics.com');
+  expect('standard site', (await page.textContent('[role=status]')).includes('already covered'), true);
+  await page.evaluate(() => {
+    chrome.permissions.request = async ({ origins }) => { window.requested = origins; return false; };
+  });
+  await submit('https://denied.test/main.aspx');
+  expect('request exact host', await page.evaluate(() => window.requested), ['https://denied.test/*']);
+  expect('denied access registers nothing', await page.evaluate(() => chrome.scripting.getRegisteredContentScripts()), []);
+  await page.reload();
+  await submit('https://ALIAS.test/main.aspx?example=1');
+  expect('enable alias', await page.textContent('[role=status]'), 'Site enabled. Reload Dynamics to apply.');
+  await page.reload();
+  await page.waitForSelector('li', { timeout: 3000 });
+  await submit('https://alias.test/other');
+  expect('no duplicate registration', await page.locator('li').count(), 1);
+  expect('only hostname retained', await page.textContent('li'), 'https://alias.testRemove');
+  await alias.reload();
+  expect('alias active before page scripts', await alias.evaluate(() => window.early), true);
+  // Required test permissions cannot be revoked, so verify the removal request separately.
+  await page.evaluate(() => {
+    chrome.permissions.remove = async ({ origins }) => { window.removed = origins; return true; };
+  });
+  await page.click('li button');
+  await page.waitForSelector('li', { state: 'detached', timeout: 3000 });
+  expect('release exact host', await page.evaluate(() => window.removed), ['https://alias.test/*']);
+  await alias.reload();
+  expect('alias inactive after removal', await alias.evaluate(() => window.early), false);
+  await alias.close();
+
   await page.goto(`${origin}/workflow.html`);
   const r = await page.evaluate(() => ({
     results: window.results,

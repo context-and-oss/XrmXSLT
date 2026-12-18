@@ -19,6 +19,9 @@
       "128": "icons/icon128.png"
     }
   },
+  "permissions": ["scripting"],
+  "optional_host_permissions": ["https://*/*"],
+  "options_page": "popup/sites.html",
   "content_scripts": [
     {
       "matches": [

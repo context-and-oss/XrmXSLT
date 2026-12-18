@@ -4,11 +4,13 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 for (const browser of ['chrome', 'edge']) {
-  test(`${browser} limits activation to Dynamics without privileged APIs`, () => {
+  test(`${browser} limits default activation to Dynamics`, () => {
     const manifest = JSON.parse(fs.readFileSync(`.output/${browser}-mv3/manifest.json`, 'utf8'));
-    for (const key of ['permissions', 'optional_permissions', 'host_permissions', 'background', 'web_accessible_resources']) {
+    for (const key of ['optional_permissions', 'host_permissions', 'background', 'web_accessible_resources']) {
       assert.equal(manifest[key], undefined);
     }
+    assert.deepEqual(manifest.permissions, ['scripting']);
+    assert.deepEqual(manifest.optional_host_permissions, ['https://*/*']);
     assert.equal(manifest.content_scripts.length, 1);
     for (const match of manifest.content_scripts[0].matches) {
       assert.match(match, /^https:\/\/\*\.crm(?:(?:[2-9]|1\d|2[0-5])?\.dynamics\.com|\.microsoftdynamics\.us|\.appsplatform\.us|\.dynamics\.cn)\/\*$/);
