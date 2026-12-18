@@ -22,7 +22,7 @@ for browser in ('chrome', 'edge'):
                 output.write(file, file.relative_to(folder))
     with ZipFile(archive) as packaged:
         required = {'manifest.json', 'LICENSE', 'third-party/LICENSE', 'third-party/LICENSE-xslt_extension',
-                    manifest['action']['default_popup'], *manifest['icons'].values(),
+                    manifest['action']['default_popup'], manifest['options_page'], 'popup/sites.js', *manifest['icons'].values(),
                     *manifest['content_scripts'][0]['js']}
         if not required.issubset(packaged.namelist()) or packaged.testzip():
             raise ValueError(f'Incomplete archive: {archive}')

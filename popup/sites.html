@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom sites · XrmXSLT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="sites">
+  <header><img src="../icons/icon48.png" width="40" height="40" alt=""><h1>XrmXSLT</h1><span>Context<b>&amp;</b></span></header>
+  <main>
+    <h2>Custom sites</h2>
+    <p>If your organization uses an alias for Dynamics 365, add its HTTPS address here. Standard Dynamics sites already work automatically.</p>
+    <form>
+      <label for="address">Dynamics site address</label>
+      <div><input id="address" type="url" placeholder="https://crm.example.com" required autocomplete="off" spellcheck="false"><button>Add site</button></div>
+      <p>Only add trusted sites. Access covers all HTTPS paths and ports on that hostname, not its subdomains.</p>
+    </form>
+    <p role="status"></p>
+    <ul aria-label="Custom sites"></ul>
+    <p>Save your work and reload open Dynamics pages after making changes.</p>
+  </main>
+  <script src="sites.js"></script>
+</body>
+</html>

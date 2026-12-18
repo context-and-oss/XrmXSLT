@@ -21,3 +21,15 @@ summary { padding: 12px 0; cursor: pointer; font-weight: 500; }
 summary:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
 details p { margin-top: 0; }
 footer { padding-block: 12px; font-size: 12px; }
+a { display: inline-block; color: var(--purple); margin: 8px 0 14px; }
+.sites { width: min(100%, 560px); margin: 5vh auto; }
+.sites h2 { font-size: 22px; }
+form div, li { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
+input, button { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 5px; }
+input { flex: 1; min-width: 0; }
+button { background: var(--paper); color: var(--purple); cursor: pointer; }
+form button { background: var(--purple); color: var(--paper); }
+button:disabled { opacity: .6; cursor: wait; }
+ul { padding: 0; }
+li { justify-content: space-between; overflow-wrap: anywhere; padding-top: 10px; border-top: 1px solid var(--line); }
+[role=status] { color: var(--ink); font-weight: 500; }

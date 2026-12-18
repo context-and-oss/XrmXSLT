@@ -71,7 +71,7 @@ for (const browser of ['chrome', 'edge']) {
   fs.mkdirSync(new URL('page/', out), { recursive: true });
   fs.writeFileSync(new URL('manifest.json', out), JSON.stringify(manifest, null, 2));
   fs.writeFileSync(new URL('page/xslt-dynamics.js', out), bundle);
-  for (const file of [...Object.values(manifest.icons), 'popup/index.html', 'popup/style.css', 'popup/version.js', 'LICENSE', 'PRIVACY.md']) {
+  for (const file of [...Object.values(manifest.icons), 'popup/index.html', 'popup/style.css', 'popup/version.js', manifest.options_page, 'popup/sites.js', 'LICENSE', 'PRIVACY.md']) {
     fs.cpSync(new URL(file, root), new URL(file, out));
   }
   for (const file of ['COPYRIGHT', 'LICENSE', 'LICENSE-xslt_extension']) {

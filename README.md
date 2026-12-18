@@ -3,7 +3,7 @@
 A Manifest V3 extension for Chrome and Edge. It supplies XSLT on supported
 Dynamics 365 online pages when the browser no longer provides it, including
 classic workflow dialogs, field pickers and XML reports. It requires no setup
-inside Dynamics. The toolbar opens help, not an indicator of the current tab.
+inside Dynamics. The toolbar opens help and site settings.
 
 ## Install or update
 
@@ -16,6 +16,20 @@ inside Dynamics. The toolbar opens help, not an indicator of the current tab.
    and a report in a non-production org before rollout.
 4. To update, replace the extracted files in the same folder, select **Reload**
    on the extensions page, then reload Dynamics. Keep the previous ZIP for rollback.
+
+## Custom Dynamics addresses
+
+If the address bar stays on a customer alias such as `https://crm.example.com`,
+open the XrmXSLT toolbar popup, choose **Manage custom sites**, paste the HTTPS
+URL and select **Add site**. Approve browser access, then save your work and
+reload Dynamics. Use **Remove** on the same screen to stop future injection.
+If you revoke browser access separately, add the site again to reauthorize it.
+
+Only add trusted Dynamics hosts. Each entry covers every HTTPS path and port
+on that exact hostname and related frames, not other subdomains. The browser
+retains registrations across sessions. Standard Dynamics addresses still work
+without setup: matching uses the page URL, not the underlying DNS destination,
+and the engine must be available before the first page script runs.
 
 ## Develop
 
@@ -30,7 +44,7 @@ npm run package
 ```
 
 Alternatively set `CHROME_PATH` to an installed Chromium or Chrome for Testing
-binary instead of downloading Chromium. Tests add loopback access to a disposable
+binary instead of downloading Chromium. Tests add loopback and mock alias access to a disposable
 copy only. Load `.output/chrome-mv3` or `.output/edge-mv3` locally. ZIPs are in
 `dist/`. Both browsers use the same bundle and a project-specific public manifest
 key for a stable unpacked ID; do not replace this key on routine updates.

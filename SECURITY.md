@@ -16,7 +16,9 @@ certification of the third-party JavaScript, libxslt or libxml2 WebAssembly.
 - The engine runs in the page's MAIN world at document start because Dynamics
   calls `XSLTProcessor` directly, including in related blank frames. The manifest
   covers multiple online Dynamics regions, **not a single tenant**. Limit browser
-  site access to approved organizations where possible. Treat page diagnostics
+  site access to approved organizations where possible. The optional HTTPS
+  permission allows the settings page to request one exact hostname at a time.
+  Only add trusted hosts: the extension does not verify that they run Dynamics. Treat page diagnostics
   as informational only. The popup policy does not sandbox page scripts.
 - The request policy is scoped to the bundle, not the whole page. Synchronous
   XHR may already have followed a redirect before its final URL can be checked.
