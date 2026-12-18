@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "XrmXSLT by Context&",
+  "description": "Restores XSLT for classic Dynamics 365 and Dataverse dialogs, forms and reports.",
+  "minimum_chrome_version": "119",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "XrmXSLT · Context&",
+    "default_popup": "popup/index.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.crm.dynamics.com/*",
+        "https://*.crm2.dynamics.com/*",
+        "https://*.crm3.dynamics.com/*",
+        "https://*.crm4.dynamics.com/*",
+        "https://*.crm5.dynamics.com/*",
+        "https://*.crm6.dynamics.com/*",
+        "https://*.crm7.dynamics.com/*",
+        "https://*.crm8.dynamics.com/*",
+        "https://*.crm9.dynamics.com/*",
+        "https://*.crm10.dynamics.com/*",
+        "https://*.crm11.dynamics.com/*",
+        "https://*.crm12.dynamics.com/*",
+        "https://*.crm13.dynamics.com/*",
+        "https://*.crm14.dynamics.com/*",
+        "https://*.crm15.dynamics.com/*",
+        "https://*.crm16.dynamics.com/*",
+        "https://*.crm17.dynamics.com/*",
+        "https://*.crm18.dynamics.com/*",
+        "https://*.crm19.dynamics.com/*",
+        "https://*.crm20.dynamics.com/*",
+        "https://*.crm21.dynamics.com/*",
+        "https://*.crm22.dynamics.com/*",
+        "https://*.crm23.dynamics.com/*",
+        "https://*.crm24.dynamics.com/*",
+        "https://*.crm25.dynamics.com/*",
+        "https://*.crm.microsoftdynamics.us/*",
+        "https://*.crm.appsplatform.us/*",
+        "https://*.crm.dynamics.cn/*"
+      ],
+      "js": [
+        "page/xslt-dynamics.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true,
+      "world": "MAIN"
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAgdhc/hv0R+bwVHN53LeIE0/NtGTVceuAZc8nyiS/cRawKrhBbzE0XVHGLFwmvBbiUqiPds2K/qcv8ygPKYyCR885xawQOM4yI12wCj7Y/bbIs7s3+KIU7IoE4RKLZZ6axFzgnKGUSj/CwWRAv0Jt1IybznsCxonRrj4PqsZrrZ9BldwtuNuEifo6H10OpS6TerBRZOTsgpiCWEjpD2P7hNBnbJFLJZNecgB+3PyUvVE5zs2wsoDMS4jD8jTjO71eCQB3pzxgUjqwavOOKQws5t4BANkBrbWR1Dc4KscbhOx/gXlzQF+IJSzdrGg5fg2SaJXMxdNziWeeupjQ5dWgcQIDAQAB",
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'"
+  }
+}
