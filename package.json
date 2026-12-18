@@ -1,0 +1,16 @@
+{
+  "name": "xrmxslt",
+  "version": "0.1.0-dev",
+  "private": true,
+  "description": "Restores XSLT for classic Dynamics 365 and Dataverse dialogs, forms and reports.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/policy.test.mjs && node test/run-tests.mjs",
+    "package": "npm run build && python3 scripts/package.py"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
+  },
+  "license": "MIT"
+}

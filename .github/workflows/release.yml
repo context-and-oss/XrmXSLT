@@ -1,0 +1,75 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: xrmxslt-release
+  cancel-in-progress: false
+env:
+  AZURE_STORAGE_ACCOUNT: conducktorupdates
+  AZURE_STORAGE_CONTAINER: xrmxslt
+jobs:
+  release:
+    if: github.event.created && !github.event.deleted
+    environment: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: tag
+        env:
+          TAG_PUSH_AFTER: ${{ github.event.after }}
+        run: bash scripts/prepare-release.sh
+      - run: npm ci --include=dev --ignore-scripts
+      - run: npx --no-install playwright-core install --with-deps chromium
+      - run: npm test
+      - run: python3 scripts/package.py
+      - name: Verify remote tag and release order
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OBJECT: ${{ steps.tag.outputs.object }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" --jq .object.sha)" = "$OBJECT"
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          latest=$(printf '%s\n' "$existing" | sed -nE '/^v[0-9]+\.[0-9]+\.[0-9]+$/p' | sort -V | tail -1)
+          if [[ -n "$latest" && ( "$latest" = "$GITHUB_REF_NAME" || "$(printf '%s\n' "$latest" "$GITHUB_REF_NAME" | sort -V | tail -1)" != "$GITHUB_REF_NAME" ) ]]; then
+            echo 'Expected a new release newer than all existing releases.'; exit 1
+          fi
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Upload immutable browser archives
+        run: |
+          for file in dist/*.zip; do
+            az storage blob upload --auth-mode login --account-name "$AZURE_STORAGE_ACCOUNT" \
+              --container-name "$AZURE_STORAGE_CONTAINER" --file "$file" --overwrite false \
+              --name "$GITHUB_REF_NAME/${file##*/}" --content-type application/zip
+          done
+      - name: Attach archives and metadata to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "XrmXSLT $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            "dist/xrmxslt-chrome-$VERSION.zip#Chrome (load unpacked)" \
+            "dist/xrmxslt-edge-$VERSION.zip#Edge (load unpacked)" dist/version.json
+      - name: Publish version.json last
+        run: |
+          az storage blob upload --auth-mode login --account-name "$AZURE_STORAGE_ACCOUNT" \
+            --container-name "$AZURE_STORAGE_CONTAINER" --file dist/version.json --name version.json \
+            --content-type application/json --content-cache-control 'max-age=300, must-revalidate' --overwrite true
